@@ -679,12 +679,16 @@
         rows = await importFilesWithWorker([file]);
       } catch (workerError) {
         if (typeof XLSX === 'undefined') throw workerError;
+        setCloudStatus('Rastreio cidades: modo rápido não concluiu; tentando modo compatível...', 'warn');
         rows = [];
         await importExpectationFile(file, rows);
       }
+      setCloudStatus(`Rastreio cidades: ${number(rows.length)} linhas lidas. Atualizando o mapa...`, 'warn');
       const result = await importTrackingLocations(rows, file.name);
       renderAll();
       const unmatched = result.imported - result.matched;
+      const completionMessage = `Rastreio cidades concluído: ${number(result.imported)} BRs importadas; ${number(result.matched)} encontradas na expectativa.`;
+      setCloudStatus(completionMessage, 'ok');
       setTrackingLocationMessage(
         `${number(result.imported)} BRs importadas. ${number(result.matched)} encontradas na expectativa e atualizadas. ${number(unmatched)} sem correspondência na expectativa atual.${result.ignoredGroups ? ` ${number(result.ignoredGroups)} arquivo(s)/aba(s) sem as colunas necessárias foram ignorados.` : ''}`,
         'ok'
@@ -697,7 +701,9 @@
       }
     } catch (error) {
       console.error('handleTrackingLocationFile', error);
-      setTrackingLocationMessage(`Não foi possível importar: ${friendlyCloudError(error)}`, 'error');
+      const details = friendlyCloudError(error);
+      setCloudStatus(`Rastreio cidades: falha na importação (${details}).`, 'error');
+      setTrackingLocationMessage(`Não foi possível importar: ${details}`, 'error');
     } finally {
       if (els.trackingLocationFileInput) els.trackingLocationFileInput.value = '';
       setImportBusy(false);
