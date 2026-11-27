@@ -2880,6 +2880,7 @@
       if (bairroKey.includes('argolo')) return 'Argolo';
       if (bairroKey.includes('helvecia')) return 'Helvécia';
     }
+    if (cityKey === 'mucuri' && bairroKey.includes('itabata')) return 'Itabatã';
     if (cityKey === 'prado' && bairroKey.includes('guarani')) return 'Guarani';
     return '';
   }
